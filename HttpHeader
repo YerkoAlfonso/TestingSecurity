@@ -1,0 +1,58 @@
+# ========================================
+# GUÍA DE USO: ANÁLISIS DE HTTP HEADERS
+# ========================================
+
+# PASO 1: INSTALACIÓN DE SHCHECK
+# ========================================
+# Descripción: shcheck es una herramienta que analiza los HTTP headers
+# de un sitio web para verificar la seguridad y configuración de headers.
+# Esto incluye verificaciones de:
+#   - Políticas de seguridad (CSP, X-Frame-Options, etc.)
+#   - Compresión y caché
+#   - Autenticación y cookies
+#   - Información del servidor
+
+pip3 install shcheck
+
+# PASO 2: EJECUTAR SHCHECK
+# ========================================
+# Descripción: Una vez instalado, ejecutamos shcheck con una URL específica
+# 
+# Sintaxis:
+#   python shcheck.py "URL_DEL_SITIO"
+#
+# Ejemplos de uso:
+#   python shcheck.py "https://www.google.com"
+#   python shcheck.py "https://www.github.com"
+#   python shcheck.py "https://www.ejemplo.com"
+
+python shcheck.py "URL SITIO"
+
+# PASO 3: INTERPRETAR LOS RESULTADOS
+# ========================================
+# El output de shcheck mostrará:
+#
+# 1. HEADERS ENCONTRADOS:
+#    - Lista de todos los headers HTTP que el sitio está retornando
+#    - Ejemplo: Content-Type, Server, X-Frame-Options, etc.
+#
+# 2. VERIFICACIONES DE SEGURIDAD:
+#    - Presencia de headers de seguridad recomendados
+#    - Headers faltantes que deberían estar presentes
+#    - Configuraciones potencialmente inseguras
+#
+# 3. ADVERTENCIAS Y RECOMENDACIONES:
+#    - Indicadores de riesgo (rojo = problema, amarillo = advertencia)
+#    - Sugerencias para mejorar la seguridad
+#
+# PASO 4: EJEMPLOS DE INTERPRETACIÓN
+# ========================================
+# Si ves resultados como:
+#   ✓ Content-Security-Policy: Presente (BUENO)
+#   ✗ X-Content-Type-Options: NO ENCONTRADO (MALO)
+#   ⚠ Server: Apache/2.4.1 (INFORMACIÓN DEL SERVIDOR EXPUESTA)
+#
+# Esto significa:
+#   - La política CSP está configurada correctamente
+#   - Falta el header X-Content-Type-Options para proteger contra MIME sniffing
+#   - El servidor expone su versión (potencial vulnerabilidad)

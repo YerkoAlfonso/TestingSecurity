@@ -1,0 +1,127 @@
+# ========================================
+# GUÍA: ANÁLISIS ESTÁTICO DE CÓDIGO
+# ========================================
+
+# ¿QUÉ ES EL ANÁLISIS ESTÁTICO DE CÓDIGO?
+# ========================================
+# El análisis estático de código es una técnica que examina el código fuente sin ejecutarlo,
+# identificando vulnerabilidades de seguridad, problemas de calidad y posibles bugs.
+# Utiliza reglas predefinidas para detectar patrones inseguros o anti-patterns en el código.
+
+# ========================================
+# OPCIÓN 1: ANÁLISIS CON SEMGREP
+# ========================================
+
+# ¿QUÉ ES SEMGREP?
+# Semgrep es una herramienta open-source de análisis estático que detecta bugs,
+# vulnerabilidades de seguridad y anti-patterns en código. Soporta múltiples lenguajes
+# incluyendo Python, JavaScript, Java, C#, Go y muchos otros.
+
+# PASO 1: VERIFICAR REQUISITOS
+# ========================================
+# Requisito: Docker debe estar instalado en tu sistema
+# Para verificar si Docker está instalado, ejecuta:
+# docker --version
+
+# PASO 2: NAVEGAR A LA RAÍZ DEL PROYECTO
+# ========================================
+# Abre una terminal/consola en la carpeta raíz de tu proyecto
+
+# PASO 3: EJECUTAR SEMGREP CON ANÁLISIS AUTOMÁTICO
+# ========================================
+# Este comando ejecutará el análisis con las configuraciones automáticas de Semgrep
+# (detectará automáticamente el lenguaje del proyecto)
+#
+# Comando:
+docker run --rm -v "${PWD}:/src" -w /src semgrep/semgrep semgrep scan --config=auto
+
+# Explicación del comando:
+#   docker run: Ejecuta un contenedor Docker
+#   --rm: Elimina el contenedor después de terminar
+#   -v "${PWD}:/src": Monta la carpeta actual del proyecto en /src del contenedor
+#   -w /src: Establece /src como directorio de trabajo
+#   semgrep/semgrep: Imagen de Docker a usar
+#   semgrep scan: Ejecuta un análisis de seguridad
+#   --config=auto: Usa configuración automática
+
+# PASO 4: EJECUTAR SEMGREP Y EXPORTAR RESULTADOS A JSON
+# ========================================
+# Para obtener los resultados en formato JSON (útil para procesamiento o reportes):
+#
+# Comando:
+docker run --rm -v "${PWD}:/src" -w /src semgrep/semgrep semgrep scan --config=auto --json > resultados-analisis.json
+
+# Este comando:
+#   - Ejecuta el mismo análisis que el paso anterior
+#   - --json: Exporta los resultados en formato JSON
+#   - > resultados-analisis.json: Guarda los resultados en un archivo
+
+# ========================================
+# OPCIÓN 2: ANÁLISIS .NET CON SECURITY-SCAN
+# ========================================
+
+# ¿QUÉ ES MICROSOFT SECURITY CODE SCAN?
+# Security-scan es una herramienta oficial de Microsoft para analizar proyectos .NET/C#
+# detectando vulnerabilidades de seguridad específicas de la plataforma .NET
+
+# PASO 1: VERIFICAR REQUISITOS
+# ========================================
+# Requisito: Tener instalado:
+#   - .NET SDK
+#   - La herramienta security-scan (npm install -g @microsoft/security-code-scan)
+
+# PASO 2: EJECUTAR SECURITY-SCAN
+# ========================================
+# Navega a la carpeta raíz del proyecto y ejecuta:
+#
+# Comando:
+security-scan "VCOL.sln" --export "scan-results-$(Get-Date -Format 'yyyyMMdd-HHmmss').sarif" --verbose
+
+# Explicación del comando:
+#   security-scan: Ejecuta la herramienta de análisis
+#   "VCOL.sln": Archivo de solución a analizar (reemplaza con tu archivo .sln)
+#   --export: Exporta los resultados
+#   "scan-results-$(Get-Date -Format 'yyyyMMdd-HHmmss').sarif": Archivo de salida con timestamp
+#     (ejemplo: scan-results-20240507-135958.sarif)
+#   --verbose: Muestra información detallada durante el análisis
+
+# PASO 3: REVISAR RESULTADOS
+# ========================================
+# Los resultados se guardarán en un archivo .sarif con el timestamp actual
+# Ejemplo: scan-results-20240507-135958.sarif
+# Puedes abrirlo en Visual Studio u otras herramientas compatibles con SARIF
+
+# ========================================
+# CONFIGURACIÓN RECOMENDADA PARA .NET
+# ========================================
+
+# NOTA IMPORTANTE:
+# Para que el análisis de security-scan funcione correctamente, se recomienda
+# ELIMINAR las siguientes líneas de los archivos .csproj de cada proyecto:
+#
+# Línea 1 (eliminar):
+# <Import Project="$$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$$(VSToolsPath)' != ''" />
+#
+# Línea 2 (eliminar):
+# <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+#
+# Razón: Estas líneas pueden causar conflictos durante el análisis de seguridad
+# y generar falsos positivos. Eliminarlas mejora la precisión de los resultados.
+
+# ========================================
+# COMPARACIÓN DE HERRAMIENTAS
+# ========================================
+# 
+# SEMGREP:
+#   ✓ Soporta múltiples lenguajes (Python, JS, Java, C#, Go, etc.)
+#   ✓ Reglas configurables y personalizables
+#   ✓ Excelente para detectar patrones inseguros generales
+#   ✓ Fácil de usar con Docker
+#
+# SECURITY-SCAN:
+#   ✓ Optimizado específicamente para proyectos .NET/C#
+#   ✓ Detecta vulnerabilidades específicas de la plataforma
+#   ✓ Integración con Visual Studio
+#   ✓ Formato SARIF estándar para reportes
+#
+# RECOMENDACIÓN: Usar ambas herramientas para máxima cobertura de seguridad
